@@ -104,8 +104,8 @@ def card(sl, x, y, w, h, head, body, accent=RED, sz=15):
 def build():
     diag = os.path.join(ROOT, "diagrama_circuito.png"); diagrama(diag)
     vid = os.path.join(ROOT, "video_circuito_velocidad.mp4")
-    poster = os.path.join(ROOT, "src", "frames", "still_030.0.png")
-    tit = os.path.join(ROOT, "src", "frames", "still_014.0.png")
+    poster = os.path.join(ROOT, "src", "frames", "still_017.0.png")
+    tit = os.path.join(ROOT, "src", "frames", "still_009.8.png")
 
     # 1 Portada
     sl = slide(notes="Presentación de la prueba: circuito de velocidad y agilidad como alternativa al test de velocidad en línea recta.")
@@ -226,11 +226,11 @@ def build():
 
     # 9 Vídeo
     sl = slide("Vídeo de demostración", "Ejemplo en pista de futsal", 9,
-               "Reproducir el vídeo: montaje del circuito y tres ejemplos con su nota (Marcos 9, Lucía 8, Dani 4 por penalización).")
+               "Vídeo de 44 s: vista de dron, montaje del circuito en cenital, carrera de Marcos con varias cámaras, cámara lenta en meta y nota final (9).")
     mv = sl.shapes.add_movie(vid, Inches(1.9), Inches(1.7), Inches(9.55), Inches(5.37), poster_frame_image=poster, mime_type="video/mp4")
 
     # 10 Ejemplos
-    sl = slide("Ejemplos de cálculo de nota", "Los tres casos del vídeo", 10, "Mostrar que penalizar cuesta caro: sin la pica derribada Dani tendría un 5; con +0,5 s baja a 4.")
+    sl = slide("Ejemplos de cálculo de nota", "Marcos (vídeo) y dos casos más", 10, "Mostrar que penalizar cuesta caro: sin la pica derribada Dani tendría un 5; con +0,5 s baja a 4.")
     ex = [("Marcos", "Chico", "15,40", "0,00", "15,40", 9, "A 0,40 s del 10", GREEN),
           ("Lucía", "Chica", "18,00", "0,00", "18,00", 8, "A 0,50 s del 9", GREEN),
           ("Dani", "Chico", "18,40", "+0,50", "18,90", 4, "Sin la pica: 5", RED)]
