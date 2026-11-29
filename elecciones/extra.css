@@ -86,3 +86,11 @@
 .pr-b i{display:block;height:12px;border-radius:6px;background:#ffffff14;overflow:hidden}
 .pr-b s{display:block;height:100%;background:var(--c)}
 .pr-b b{text-align:right;font:800 20px/1 var(--f-d)}
+
+/* Noticias */
+.noti{list-style:none;padding:0;display:grid;gap:2px}
+.noti li{display:grid;grid-template-columns:150px 1fr;gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.noti span{color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
+.noti a{color:var(--tx);text-decoration:none;font-weight:600;line-height:1.35}
+.noti a:hover{color:var(--gold);text-decoration:underline}
+@media (max-width:640px){.noti li{grid-template-columns:1fr}}
