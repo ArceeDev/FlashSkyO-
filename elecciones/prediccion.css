@@ -1,0 +1,47 @@
+/* Predicción del público: diseño táctil (campos numéricos, − / +, deslizador opcional). Se carga después de extra.css y lo sobreescribe. */
+.pr-cta{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;text-align:center;font-size:14px;background:linear-gradient(90deg,#f2c14e1f,#2f8cf01f);border-bottom:1px solid var(--line)}
+.pr-cta a{color:var(--gold);font-weight:700;text-decoration:none;white-space:nowrap}
+.pr-cta a:hover{text-decoration:underline}
+#prediccion{scroll-margin-top:16px}
+.pr-tag{display:inline-block;margin-bottom:10px;padding:4px 12px;border-radius:99px;background:var(--gold);color:#111;font:700 12px var(--f-b,inherit);letter-spacing:.12em;text-transform:uppercase}
+.pr-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){.pr-grid{grid-template-columns:1fr}}
+.pr-form,.pr-pub{padding:22px}
+.pr-form{border-top:4px solid var(--gold);background:linear-gradient(180deg,#f2c14e0d,transparent 140px),var(--panel)}
+.pr-pila{position:relative;display:flex;height:26px;border-radius:13px;overflow:hidden;background:#ffffff14}
+.pr-pila i{display:block;height:100%;transition:width .25s ease}
+.pr-pila i.pr-rs{background:#5b6688}
+.pr-pila u{position:absolute;top:0;bottom:0;width:2px;background:#fff;opacity:.9}
+.pr-pila-leg{position:relative;display:flex;justify-content:space-between;height:16px;margin:6px 0 16px;font-size:12px;color:var(--mut)}
+.pr-pila-leg span:nth-child(2){position:absolute;transform:translateX(-50%);color:var(--tx)}
+.pr-fila{display:grid;grid-template-columns:118px auto minmax(0,1fr);gap:12px;align-items:center;margin:12px 0}
+.pr-n{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--tx)}
+.pr-n i{flex:none;width:12px;height:12px;border-radius:4px;background:var(--c)}
+.pr-step{display:flex;align-items:stretch;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#ffffff0a}
+.pr-step button{width:46px;min-height:46px;border:0;background:#ffffff14;color:var(--tx);font:700 24px/1 var(--f-b,inherit);cursor:pointer;touch-action:manipulation}
+.pr-step button:hover{background:#ffffff26}
+.pr-step button:active{background:var(--c);color:#111}
+.pr-step input{width:76px;border:0;background:transparent;color:var(--tx);text-align:center;font:800 26px/1 var(--f-d);-moz-appearance:textfield;appearance:textfield}
+.pr-step input::-webkit-outer-spin-button,.pr-step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.pr-step input:focus{outline:2px solid var(--c);outline-offset:-2px}
+.pr-rg{width:100%;accent-color:var(--c)}
+@media(max-width:560px){.pr-fila{grid-template-columns:minmax(0,1fr) auto}.pr-rg{grid-column:1/3}}
+.pr-resto{margin:6px 0 2px;font-size:14px;color:var(--mut)}
+.pr-resto b{color:var(--tx)}
+.pr-part{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+.pr-btn{display:inline-block;margin-top:14px;padding:13px 20px;border:0;border-radius:12px;background:var(--gold);color:#111;font:700 15px var(--f-b,inherit);text-decoration:none;cursor:pointer;touch-action:manipulation}
+.pr-btn[disabled]{opacity:.5;cursor:not-allowed}
+.pr-go{width:100%;margin-top:20px;padding:16px;font-size:17px}
+.pr-go:not([disabled]):hover{filter:brightness(1.08)}
+.pr-share{display:flex;gap:10px;flex-wrap:wrap}
+.pr-x{background:#fff;color:#111}
+.pr-sec{margin-left:0;background:transparent;color:var(--tx);border:1px solid var(--line)}
+.pr-pub h4{margin-bottom:6px}
+.pr-n-tot{margin:0 0 14px;color:var(--mut)}
+.pr-n-tot b{margin-right:6px;color:var(--gold);font:900 54px/1 var(--f-d);font-variant-numeric:tabular-nums}
+.pr-b{display:grid;grid-template-columns:100px minmax(0,1fr) 46px;gap:10px;align-items:center;margin:10px 0}
+.pr-b span{font-weight:700;color:var(--tx)}
+.pr-b i{position:relative;display:block;height:14px;border-radius:7px;background:#ffffff14;overflow:hidden}
+.pr-b s{display:block;height:100%;border-radius:7px;background:var(--c)}
+.pr-b u{position:absolute;top:0;bottom:0;width:2px;background:#fff;opacity:.85}
+.pr-b b{text-align:right;font:900 24px/1 var(--f-d);font-variant-numeric:tabular-nums}

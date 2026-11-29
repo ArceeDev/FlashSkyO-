@@ -23,12 +23,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="extra.css">
+<link rel="stylesheet" href="prediccion.css">
 </head>
 <body data-fase="pre">
 <header class="top">
   <div class="marca"><b>29-N</b><span>Elecciones generales 2026</span></div>
   <div class="hora"><span class="punto"></span><time id="reloj">--:--:--</time><small>hora peninsular</small></div>
 </header>
+<div class="pr-cta"><span>🗳️ ¿Quién ganará? Haz tu predicción y compárala con la del público.</span><a href="#prediccion">Ir a mi predicción →</a></div>
 
 <div id="aviso" class="aviso" hidden>
   <b>Modo demostración.</b> Los números que ves son simulados, no resultados reales. Conecta el feed oficial en <code>data.js</code> (<code>FEED_URL</code>) para ver el recuento de verdad.
@@ -65,8 +67,6 @@
   </section>
 
   <section id="directo" class="bloque"></section>
-  <section id="prediccion" class="bloque"></section>
-  <section id="sondeo" class="bloque"></section>
 
   <section class="lista">
     <div class="lista-cab">
@@ -77,8 +77,13 @@
     </div>
     <div id="partidos" class="partidos"></div>
   </section>
-
   <section id="programas" class="bloque"></section>
+  <section id="sondeo" class="bloque"></section>
+  <section id="prediccion" class="bloque"></section>
+  
+  
+
+  
 </main>
 
 <footer>
