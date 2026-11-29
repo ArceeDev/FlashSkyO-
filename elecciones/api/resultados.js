@@ -17,7 +17,11 @@ const ADAPTADORES = {
 module.exports = async (req, res) => {
   const url = process.env.FEED_UPSTREAM_URL;
   const adaptar = ADAPTADORES[process.env.FEED_FORMAT || "app"];
-  if (!url || !adaptar) return res.status(503).json({ error: "Fuente oficial no configurada" });
+  if (!url || !adaptar) {
+    // Sin feed conectado: datos manuales verificados por el usuario (api/manual.json), marcados con "nota".
+    try { const m = require("./manual.json"); res.setHeader("Cache-Control", "public, s-maxage=10"); return res.status(200).json({ ...ADAPTADORES.app(m), nota: String(m.nota || "") }); } catch { }
+    return res.status(503).json({ error: "Fuente oficial no configurada" });
+  }
   try {
     const h = { Accept: "application/json" };
     if (process.env.FEED_AUTH_VALUE) h[process.env.FEED_AUTH_HEADER || "Authorization"] = process.env.FEED_AUTH_VALUE;

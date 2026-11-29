@@ -95,7 +95,7 @@
   }
 
   function normalizarFeed(j) {
-    const out = { participacion: +j.participacion || 0, escrutado: +j.escrutado || 0, partidos: {}, provincias: j.provincias || {}, demo: false };
+    const out = { participacion: +j.participacion || 0, escrutado: +j.escrutado || 0, partidos: {}, provincias: j.provincias || {}, demo: false, nota: j.nota || "" };
     for (const p of P) out.partidos[p.id] = { votos: +(j.partidos?.[p.id]?.votos) || 0, escanos: +(j.partidos?.[p.id]?.escanos) || 0 };
     return out;
   }
@@ -298,7 +298,7 @@
   async function actualizar() {
     const clock = madrid();
     if (CONFIG.FEED_URL) {
-      try { const r = await fetch(CONFIG.FEED_URL + (CONFIG.FEED_URL.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw 0; estado = normalizarFeed(await r.json()); $("#estado-feed").textContent = "Datos oficiales · actualizado " + clock.txt.slice(0, 5); }
+      try { const r = await fetch(CONFIG.FEED_URL + (CONFIG.FEED_URL.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw 0; estado = normalizarFeed(await r.json()); $("#estado-feed").textContent = estado.nota || ("Datos oficiales · actualizado " + clock.txt.slice(0, 5)); }
       catch (e) { $("#estado-feed").textContent = "Sin conexión con el feed oficial; reintentando…"; estado = estado || { participacion: 0, escrutado: 0, partidos: Object.fromEntries(P.map(p => [p.id, { votos: 0, escanos: 0 }])), provincias: {}, demo: false, vacio: true }; }
     } else if (qs.has("demo") || tFake) {
       estado = simular(clock);
