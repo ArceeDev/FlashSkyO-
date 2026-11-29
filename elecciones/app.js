@@ -103,6 +103,7 @@
   /* ---------- Imágenes (logos y fotos) desde Wikipedia, con caché y avatar de reserva ---------- */
   const imgCache = (() => { try { return JSON.parse(localStorage.getItem("29n_img") || "{}"); } catch { return {}; } })();
   async function wikiImg(titulo) {
+    if (titulo.startsWith("commons:")) return "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(titulo.slice(8)).replace(/%20/g, "_") + "?width=300";
     if (titulo in imgCache) return imgCache[titulo];
     try {
       const r = await fetch(`https://es.wikipedia.org/w/api.php?action=query&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=300&format=json&origin=*&titles=${encodeURIComponent(titulo)}`);
@@ -138,7 +139,7 @@
       el.className = "card"; el.style.setProperty("--c", p.color); el.dataset.id = p.id;
       el.innerHTML = `
         <div class="card__foto" data-wiki="${p.wp}" aria-hidden="true">${iniciales(p.lider)}</div>
-        <div class="card__logo" data-wiki="${p.wl}" title="${p.nombre}">${p.id.length <= 5 ? p.id : p.id.slice(0, 3)}</div>
+        <div class="card__logo" data-wiki="${p.logo ? "commons:" + p.logo : p.wl}" title="${p.nombre}">${p.id.length <= 5 ? p.id : p.id.slice(0, 3)}</div>
         <div class="card__quien"><h3>${p.sig}</h3><p class="lider">${p.lider}</p><p class="rol">${p.rol}</p></div>
         <div class="card__num">
           <div class="esc"><b data-k="esc">–</b><span>escaños</span></div>
