@@ -2,7 +2,7 @@
    FEED_URL: URL de un JSON con los resultados reales (ver README en app.js, función normalizarFeed).
    Mientras esté vacío, la web funciona en MODO DEMOSTRACIÓN con datos simulados (y lo avisa en pantalla). */
 window.CONFIG = {
-  FEED_URL: "",
+  FEED_URL: "/api/resultados",
   REFRESH_MS: 15000,
   CIERRE: "20:00",
   TZ: "Europe/Madrid",
