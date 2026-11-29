@@ -184,6 +184,7 @@
 
   function detalleProvincia() {
     const box = $("#detalle");
+    if (estado?.vacio && seleccion) { box.innerHTML = `<h3>${MAPA.prov.find(x => x.id === seleccion).n.replace("Santa Cruz De", "Santa Cruz de")}</h3><p class="sub">${ESCANOS_PROV[seleccion]} escaños en juego</p><p class="vacio">Aún no hay resultados oficiales. Aquí aparecerán todos los votos de la provincia.</p>`; return; }
     if (window.N29_prov) { window.N29_prov(seleccion, estado, fase, box); return; }
     if (!seleccion) { box.innerHTML = `<p class="vacio">Toca una provincia del mapa para ver su recuento.</p>`; return; }
     const pr = estado?.provincias?.[seleccion];
@@ -225,17 +226,19 @@
   function render() {
     const clock = madrid();
     fase = clock.desde20 >= 0 ? "recuento" : "pre";
+    const vacio = !!estado?.vacio;
+    if (vacio) fase = "pre";
     document.body.dataset.fase = fase;
     $("#reloj").textContent = clock.txt;
     const demo = estado?.demo;
     $("#aviso").hidden = !demo;
 
     const esc = estado || { participacion: 0, escrutado: 0, partidos: {}, provincias: {} };
-    $("#fase-titulo").textContent = fase === "pre" ? "Votación en curso" : "Recuento en directo";
-    $("#kpi1-n").textContent = fase === "pre" ? pct(esc.participacion) + "%" : pct(esc.escrutado) + "%";
-    $("#kpi1-l").textContent = fase === "pre" ? "participación hasta ahora" : "escrutado";
-    $("#kpi2-n").textContent = fase === "pre" ? cuenta(clock) : pct(esc.participacion) + "%";
-    $("#kpi2-l").textContent = fase === "pre" ? "para el cierre de urnas (20:00)" : "participación";
+    $("#fase-titulo").textContent = vacio && clock.desde20 >= 0 ? "Esperando resultados oficiales" : fase === "pre" ? "Votación en curso" : "Recuento en directo";
+    $("#kpi1-n").textContent = vacio ? "–" : fase === "pre" ? pct(esc.participacion) + "%" : pct(esc.escrutado) + "%";
+    $("#kpi1-l").textContent = vacio ? "sin datos oficiales" : fase === "pre" ? "participación hasta ahora" : "escrutado";
+    $("#kpi2-n").textContent = vacio ? (clock.desde20 < 0 ? cuenta(clock) : "–") : fase === "pre" ? cuenta(clock) : pct(esc.participacion) + "%";
+    $("#kpi2-l").textContent = vacio && clock.desde20 >= 0 ? "" : fase === "pre" ? "para el cierre de urnas (20:00)" : "participación";
     const tv = P.reduce((a, p) => a + (esc.partidos[p.id]?.votos || 0), 0);
     $("#kpi3-n").textContent = fase === "recuento" ? fmt(tv) : "–";
     $("#kpi3-l").textContent = "votos contados";
@@ -272,6 +275,7 @@
     if (seleccion) detalleProvincia();
     aplicarFiltro();
     if (window.N29_render) window.N29_render(estado, fase);
+    if (vacio && clock.desde20 >= 0) { const q = $("#directo .sec-cab p"); if (q) q.textContent = "Esperando resultados oficiales. Esta sección se rellenará cuando haya datos."; }
   }
 
   function cuenta(c) {
@@ -296,9 +300,12 @@
     if (CONFIG.FEED_URL) {
       try { const r = await fetch(CONFIG.FEED_URL + (CONFIG.FEED_URL.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" }); estado = normalizarFeed(await r.json()); $("#estado-feed").textContent = "Datos oficiales · actualizado " + clock.txt.slice(0, 5); }
       catch (e) { $("#estado-feed").textContent = "Sin conexión con el feed; reintentando…"; }
-    } else {
+    } else if (qs.has("demo") || tFake) {
       estado = simular(clock);
       $("#estado-feed").textContent = "Simulación · no son resultados reales";
+    } else {
+      estado = { participacion: 0, escrutado: 0, partidos: Object.fromEntries(P.map(p => [p.id, { votos: 0, escanos: 0 }])), provincias: {}, demo: false, vacio: true };
+      $("#estado-feed").textContent = "Sin fuente oficial conectada: no se muestran cifras.";
     }
     render();
   }
@@ -311,7 +318,7 @@
     $("#colorear").addEventListener("change", e => { colorear = e.target.checked; render(); });
     pintarImagenes();
     actualizar();
-    setInterval(() => { const c = madrid(); $("#reloj").textContent = c.txt; if (fase === "pre") $("#kpi2-n").textContent = cuenta(c); }, 1000);
+    setInterval(() => { const c = madrid(); $("#reloj").textContent = c.txt; if (fase === "pre" && c.desde20 < 0) $("#kpi2-n").textContent = cuenta(c); }, 1000);
     setInterval(actualizar, CONFIG.FEED_URL ? CONFIG.REFRESH_MS : 5000);
   }
   document.addEventListener("DOMContentLoaded", init);
