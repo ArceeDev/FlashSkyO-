@@ -14,12 +14,26 @@ const ADAPTADORES = {
   },
 };
 
+// Lectura pública del recuento (función p29n_resultados; la tabla no es legible ni escribible desde fuera). La clave es la publishable, pública por diseño.
+const SB_RPC = "https://ryiapcoiughdhfnarail.supabase.co/rest/v1/rpc/p29n_resultados";
+const SB_KEY = "sb_publishable_kjIN1cPNldjmAa2nCkCD-A_Bna3j93g";
+async function desdeBD() {
+  try {
+    const r = await fetch(SB_RPC, { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: "{}", signal: AbortSignal.timeout(4000) });
+    if (!r.ok) return null;
+    const m = await r.json();
+    return m && m.partidos ? m : null;
+  } catch { return null; }
+}
+
 module.exports = async (req, res) => {
   const url = process.env.FEED_UPSTREAM_URL;
   const adaptar = ADAPTADORES[process.env.FEED_FORMAT || "app"];
   if (!url || !adaptar) {
     // Sin feed conectado: datos manuales verificados por el usuario (api/manual.json), marcados con "nota".
-    try { const m = require("./manual.json"); res.setHeader("Cache-Control", "public, s-maxage=10"); return res.status(200).json({ ...ADAPTADORES.app(m), nota: String(m.nota || "") }); } catch { }
+    // 1) Recuento guardado en Supabase (se actualiza solo, sin redeploy). 2) Respaldo: api/manual.json.
+    const m = (await desdeBD()) || (() => { try { return require("./manual.json"); } catch { return null; } })();
+    if (m) { res.setHeader("Cache-Control", "public, s-maxage=10"); return res.status(200).json({ ...ADAPTADORES.app(m), nota: String(m.nota || "") }); }
     return res.status(503).json({ error: "Fuente oficial no configurada" });
   }
   try {
