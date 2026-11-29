@@ -184,6 +184,7 @@
 
   function detalleProvincia() {
     const box = $("#detalle");
+    if (window.N29_prov) { window.N29_prov(seleccion, estado, fase, box); return; }
     if (!seleccion) { box.innerHTML = `<p class="vacio">Toca una provincia del mapa para ver su recuento.</p>`; return; }
     const pr = estado?.provincias?.[seleccion];
     const nombre = MAPA.prov.find(x => x.id === seleccion).n.replace("Santa Cruz De", "Santa Cruz de");
@@ -270,6 +271,7 @@
     $("#hemi-txt").textContent = fase === "recuento" && maxE ? `escaños asignados · mayoría en ${CONFIG.MAYORIA}` : `Mayoría absoluta: ${CONFIG.MAYORIA} de ${CONFIG.ESCANOS}`;
     if (seleccion) detalleProvincia();
     aplicarFiltro();
+    if (window.N29_render) window.N29_render(estado, fase);
   }
 
   function cuenta(c) {
