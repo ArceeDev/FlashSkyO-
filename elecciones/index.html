@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>29-N · Escrutinio en directo</title>
+<meta name="description" content="Elecciones generales del 29 de noviembre de 2026: participación hasta las 20:00 y recuento en directo por provincias, partido a partido.">
+<link rel="canonical" href="https://noche-electoral-29n-arcewebs.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="29-N · Haz tu predicción de las elecciones">
+<meta property="og:description" content="Reparte los 350 escaños, mira la predicción del público y sigue el escrutinio en directo por provincias.">
+<meta property="og:url" content="https://noche-electoral-29n-arcewebs.vercel.app/">
+<meta property="og:image" content="https://raw.githubusercontent.com/ArceeDev/FlashSkyO-/8481197eae6936186b53a261374cdd08edc782b7/elecciones/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="29-N · Haz tu predicción de las elecciones">
+<meta name="twitter:description" content="Reparte los 350 escaños y mira qué predice el público. Escrutinio en directo.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/ArceeDev/FlashSkyO-/8481197eae6936186b53a261374cdd08edc782b7/elecciones/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extra.css">
+<link rel="stylesheet" href="prediccion.css">
+</head>
+<body data-fase="pre">
+<header class="top">
+  <div class="marca"><b>29-N</b><span>Elecciones generales 2026</span></div>
+  <div class="hora"><span class="punto"></span><time id="reloj">--:--:--</time><small>hora peninsular</small></div>
+</header>
+<div class="pr-cta"><span>🗳️ ¿Quién ganará? Haz tu predicción y compárala con la del público.</span><a href="#prediccion">Ir a mi predicción →</a></div>
+
+<div id="aviso" class="aviso" hidden>
+  <b>Modo demostración.</b> Los números que ves son simulados, no resultados reales. Conecta el feed oficial en <code>data.js</code> (<code>FEED_URL</code>) para ver el recuento de verdad.
+</div>
+
+<main>
+  <section class="escena">
+    <div class="mapa-wrap">
+      <svg id="mapa" role="img" aria-label="Mapa de España por provincias"></svg>
+      <div id="tip" class="tip" hidden></div>
+      <div class="mapa-ctl">
+        <label class="sw"><input type="checkbox" id="colorear" checked><span>Colorear ganador de cada provincia</span></label>
+        <div id="leyenda" class="leyenda"></div>
+      </div>
+    </div>
+
+    <aside class="lateral">
+      <h1 id="fase-titulo">Votación en curso</h1>
+      <p class="estado" id="estado-feed">Cargando…</p>
+      <div class="kpis">
+        <div><b id="kpi1-n">–</b><span id="kpi1-l"></span></div>
+        <div><b id="kpi2-n">–</b><span id="kpi2-l"></span></div>
+        <div><b id="kpi3-n">–</b><span id="kpi3-l"></span></div>
+      </div>
+      <div class="progreso" id="progreso"><i></i></div>
+
+      <div class="hemi-box">
+        <svg id="hemi" role="img" aria-label="Reparto de escaños en el Congreso"></svg>
+        <div class="hemi-centro"><b id="hemi-num">0</b><span id="hemi-txt"></span></div>
+      </div>
+
+      <div class="detalle" id="detalle" aria-live="polite"></div>
+    </aside>
+  </section>
+
+  <section id="directo" class="bloque"></section>
+
+  <section class="lista">
+    <div class="lista-cab">
+      <h2>Partido a partido</h2>
+      <label class="filtro">Resaltar en el mapa
+        <select id="filtro"></select>
+      </label>
+    </div>
+    <div id="partidos" class="partidos"></div>
+  </section>
+  <section id="programas" class="bloque"></section>
+  <section id="sondeo" class="bloque"></section>
+  <section id="prediccion" class="bloque"></section>
+  
+  
+
+  
+</main>
+
+<footer>
+  <p>Hasta las 20:00 se muestra la participación. Desde el cierre de urnas, el recuento de votos y la proyección de escaños en tiempo real. Los escaños son una proyección con D’Hondt sobre el voto escrutado hasta que haya datos definitivos.</p>
+  <p>Fuente prevista: Ministerio del Interior. Logos y fotos desde Wikipedia.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="mapa.js"></script>
+<script src="info.js"></script>
+<script src="extra.js"></script>
+<script src="noticias.js"></script>
+<script src="escrutinio.js"></script>
+<script src="prediccion.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
