@@ -44,7 +44,7 @@ def diagrama(path):
         cx, cy = T(x, y); d.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=(250, 210, 30), outline=(20, 20, 20), width=5)
     for x, y in V.CONES:
         cx, cy = T(x, y); d.polygon([(cx, cy - 18), (cx - 15, cy + 12), (cx + 15, cy + 12)], fill=(255, 120, 20), outline=(120, 50, 0))
-    pos = {1: (10, 3.6), 2: (22.6, 10.0), 3: (24, 16.6), 4: (33.2, 15.6), 5: (32, 12.6), 6: (34.8, 7.2)}
+    pos = {1: (10, 3.6), 2: (22.6, 10.0), 3: (24, 16.6), 4: (33.2, 15.6), 5: (33.6, 6.0)}
     for s in V.SECTIONS:
         cx, cy = T(*pos[s["n"]]); r = 34
         d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=s["col"], outline=(255, 255, 255), width=5)
@@ -123,11 +123,11 @@ def build():
     # 2 Qué es
     sl = slide("¿En qué consiste la prueba?", "Introducción", 2,
                "Explicar que sustituye al clásico test de 30/50 m lisos. Mismo principio de evaluación (cuanto menos tiempo, más nota), pero midiendo más capacidades.")
-    text(sl, 0.9, 1.75, 11.6, 1.2, "Sustituimos el clásico test de velocidad en línea recta (30–50 m) por un circuito cronometrado de ≈76 m en una pista de futsal. "
+    text(sl, 0.9, 1.75, 11.6, 1.2, "Sustituimos el clásico test de velocidad en línea recta (30–50 m) por un circuito cronometrado de ≈77 m en una pista de futsal. "
          "La regla es la misma: quien lo completa en menos tiempo obtiene más nota.", 19, MUTED)
     cs = [("Velocidad", "Sprints de 16 m y 12,7 m con salida desde parado.", RED),
           ("Agilidad", "5 cambios de dirección, slalom y frenada para tocar un cono.", YEL),
-          ("Coordinación", "Desplazamiento lateral y carrera de espaldas sin cruzar los pies.", GREEN),
+          ("Coordinación", "Desplazamiento lateral sin cruzar los pies y giro cerrado al cono.", GREEN),
           ("Evaluación objetiva", "Tiempo + penalizaciones → baremo por sexo. Sin subjetividad.", BLUE)]
     for i, (h, b, c) in enumerate(cs):
         card(sl, 0.9 + i * 2.95, 3.25, 2.75, 2.6, h, b, c, 16)
@@ -147,8 +147,8 @@ def build():
         "• Hoja de registro con baremo."], YEL, 18)
 
     # 4 Diagrama
-    sl = slide("El circuito", "Recorrido ≈ 76 m · 6 tramos · 5 cambios de dirección", 4,
-               "Recorrer el diagrama tramo a tramo. Las líneas discontinuas indican desplazamientos que no son de frente (lateral y de espaldas).")
+    sl = slide("El circuito", "Recorrido ≈ 77 m · 5 tramos · 5 cambios de dirección", 4,
+               "Recorrer el diagrama tramo a tramo. Las líneas discontinuas indican desplazamientos que no son de frente (lateral).")
     sl.shapes.add_picture(diag, Inches(0.9), Inches(1.75), height=Inches(4.95))
     leg = [f"{s['n']}. {s['name']}" for s in V.SECTIONS]
     for i, (l, c) in enumerate(zip(leg, SEC_COLS)):
@@ -161,9 +161,8 @@ def build():
             ("2", "Slalom 6 picas", "≈ 23 m", "Zigzag por la línea de medio campo. Pasos cortos, centro de gravedad bajo."),
             ("3", "Lateral", "8 m", "Mirando al frente, sin cruzar los pies."),
             ("4", "Diagonal + toque", "≈ 10 m", "Frenar y tocar el cono con la mano."),
-            ("5", "Espaldas", "6 m", "Carrera de espaldas hasta el cono de giro."),
-            ("6", "Sprint final", "≈ 12,7 m", "Giro de 135° y sprint hasta cruzar la META con el pecho.")]
-    tbl = sl.shapes.add_table(7, 4, Inches(0.9), Inches(1.8), Inches(11.6), Inches(4.8)).table
+            ("5", "Giro + sprint final", "≈ 19 m", "Carrera hasta el cono, giro cerrado y sprint hasta cruzar la META con el pecho.")]
+    tbl = sl.shapes.add_table(6, 4, Inches(0.9), Inches(1.8), Inches(11.6), Inches(4.8)).table
     for j, (w, h) in enumerate(zip((0.7, 2.6, 1.4, 6.9), ("#", "Tramo", "Distancia", "Clave técnica"))):
         tbl.columns[j].width = Inches(w)
     for i, r in enumerate([("#", "Tramo", "Distancia", "Clave técnica")] + rows):
@@ -192,7 +191,7 @@ def build():
     # 7 Penalizaciones
     sl = slide("Penalizaciones", "Lo que hace la prueba exigente", 7, "Las penalizaciones se suman al tiempo. Un solo fallo puede costar 1–2 notas.")
     pens = [("+0,5 s", "Derribar una pica o un cono."), ("+1,0 s", "No tocar el cono del tramo 4 con la mano."),
-            ("+1,0 s", "Cruzar los pies en el lateral o girarse en la carrera de espaldas."),
+            ("+1,0 s", "Cruzar los pies en el lateral o no rodear el cono de giro."),
             ("Repetir", "Salida en falso (la 2.ª salida en falso anula el intento)."),
             ("NULO", "Saltarse una pica o equivocarse de recorrido.")]
     for i, (p, d_) in enumerate(pens):

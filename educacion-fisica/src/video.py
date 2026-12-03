@@ -68,15 +68,15 @@ SECTIONS = [
     dict(n=2, name="Slalom 6 picas", short="SLALOM", mode="run", col=(247, 140, 30), pts=seg((18, 2), sl[0], 8)[:-1] + sl + seg(sl[-1], (20, 18), 4)[1:]),
     dict(n=3, name="Desplazamiento lateral 8 m", short="LATERAL", mode="shuffle", col=(250, 210, 40), pts=seg((20, 18), (28, 18))),
     dict(n=4, name="Diagonal + tocar cono", short="DIAGONAL + TOQUE", mode="run", col=(60, 190, 90), pts=seg((28, 18), (35, 11))),
-    dict(n=5, name="Carrera de espaldas 6 m", short="DE ESPALDAS", mode="back", col=(40, 160, 230), pts=seg((35, 11), (29, 11))),
-    dict(n=6, name="Sprint final a META", short="SPRINT FINAL", mode="run", col=(160, 90, 220), pts=seg((29, 11), (38, 2))),
+    dict(n=5, name="Giro al cono + sprint final", short="GIRO + SPRINT FINAL", mode="run", col=(160, 90, 220),
+         pts=seg((35, 11), (29.6, 11), 30)[:-1] + arc(29.0, 11.0, 0.6, 0, -math.pi * 0.75, 12) + seg((29.0 + 0.6 * math.cos(-math.pi * .75), 11.0 + 0.6 * math.sin(-math.pi * .75)), (38, 2), 50)[1:]),
 ]
-REF = [3.1, 4.6, 2.4, 2.3, 1.8, 1.8]
+REF = [3.1, 4.6, 2.4, 2.3, 3.6]
 for s in SECTIONS:
     p = np.array(s["pts"]); dd = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
     s["arr"], s["cum"], s["L"] = p, dd, dd[-1]
 TOTAL_M = sum(s["L"] for s in SECTIONS)
-CONES = [(2, 0.8), (2, 3.2), (20, 18.9), (28, 18.9), (35.45, 11.05), (29, 11.7), (38, 0.7), (38, 3.3)]
+CONES = [(2, 0.8), (2, 3.2), (20, 18.9), (28, 18.9), (35.45, 11.05), (29, 11), (38, 0.7), (38, 3.3)]
 def at(s, dist):
     dist = min(max(dist, 0), s["L"])
     i = max(1, min(np.searchsorted(s["cum"], dist), len(s["cum"]) - 1))
@@ -197,7 +197,7 @@ def draw_path(d, upto=None, faint=False, width=0.16):
                          (x2 + .55 * math.cos(a - 2.4), y2 + .55 * math.sin(a - 2.4))], col)
         acc += s["L"]
 
-BADGE_POS = {1: (10, 3.4), 2: (22.3, 10.0), 3: (24, 16.7), 4: (33.1, 15.8), 5: (32, 12.4), 6: (34.9, 7.0)}
+BADGE_POS = {1: (10, 3.4), 2: (22.3, 10.0), 3: (24, 16.7), 4: (33.1, 15.8), 5: (33.6, 6.0)}
 def badge(d, s, k=1.0):
     p = P(*BADGE_POS[s["n"]], 0.0)
     if not p: return
@@ -305,7 +305,7 @@ def trail(d, tr):
         if tt < 0: break
         pts.append(runner_state(tt)["pos"])
     for i in range(len(pts) - 1):
-        u = i / 14; s = SECTIONS[min(runner_state(tr)["sec"], 5)]
+        u = i / 14; s = SECTIONS[min(runner_state(tr)["sec"], 4)]
         ground_line(d, [tuple(pts[i]), tuple(pts[i + 1])], 0.55 * (1 - u), mix(s["col"], COURT, .25 + .7 * u))
 
 # ---------------- HUD ----------------
@@ -335,7 +335,7 @@ def banner(d, s, u):
     x = -520 + 536 * k
     panel(d, (x, H - 136, x + 500, H - 64), (15, 20, 35))
     d.rectangle([x * SS, (H - 136) * SS, (x + 14) * SS, (H - 64) * SS], fill=s["col"])
-    txt(d, (x + 32, H - 116), f"TRAMO {s['n']}/6", 16, s["col"], anchor="lm")
+    txt(d, (x + 32, H - 116), f"TRAMO {s['n']}/5", 16, s["col"], anchor="lm")
     txt(d, (x + 32, H - 88), s["short"], 30, anchor="lm")
 def race_hud(d, tr, slow=False):
     header(d)
@@ -346,7 +346,7 @@ def race_hud(d, tr, slow=False):
     if 0 < tr < R["T"]:
         v = (runner_state(tr)["dist"] - runner_state(max(0, tr - .1))["dist"]) / .1 * 3.6
         txt(d, (W - 274, 98), f"{fs(v, 1)} km/h", 15, (200, 205, 220), False, "lm")
-    if not slow: panel(d, (W - 290, 120, W - 16, 120 + 6 * 30 + 12), (15, 20, 35))
+    if not slow: panel(d, (W - 290, 120, W - 16, 120 + 5 * 30 + 12), (15, 20, 35))
     for i, (s, sp) in enumerate(zip(SECTIONS, SPLITS) if not slow else []):
         y = 138 + i * 30; done = tr >= sp; cur = (not done) and (i == 0 or tr >= SPLITS[i - 1])
         d.ellipse([(W - 276) * SS, (y - 7) * SS, (W - 262) * SS, (y + 7) * SS], fill=s["col"] if done or cur else (70, 75, 90))
@@ -372,7 +372,7 @@ V_RACE_END = R0 + S0 + (S1 - S0) / SLOW + (RACE_END_TR - S1)
 V_RES_END = V_RACE_END + 4.5
 V_TAB_END = V_RES_END + 4.5
 DURATION = V_TAB_END + 3.0
-CUTS = [R0 + c for c in (SPLITS[0], SPLITS[1], SPLITS[2], SPLITS[4], S0)] + [V_RACE_END]
+CUTS = [R0 + c for c in (SPLITS[0], SPLITS[1], SPLITS[2], SPLITS[3], S0)] + [V_RACE_END]
 
 def orbit(ang, rad, z, tgt=(20, 10, 0)):
     return (tgt[0] + rad * math.cos(ang), tgt[1] + rad * math.sin(ang), z), tgt
@@ -404,7 +404,7 @@ def shot(vt):
         return ((22.5, lerp(23.5, 20.5, u), 3.8), (20, lerp(7, 13, u), 0.3), 46, 1.9)
     if tr < SPLITS[2]:  # lateral visto de frente
         return ((rx - 1, 11.5, 2.4), (rx + .5, 18.5, 0.8), 55, 1.9)
-    if tr < SPLITS[4]:  # panorámica que sigue al corredor
+    if tr < SPLITS[3]:  # panorámica que sigue al corredor
         return ((25.5, 2.0, 7.5), (rx, ry, 0.6), 34, 1.9)
     if tr < S0:  # travelling por delante
         return ((rx + 4.2, ry - 4.2, 1.6), (rx, ry, 0.9), 55, 1.9)
@@ -493,7 +493,7 @@ def frame(fi):
                 txt(d, (40, H - 46), f"Tramo {cur['n']} · {cur['name']}", 24, anchor="lm")
             if vt > 9.6:
                 panel(d, (W / 2 - 330, 70, W / 2 + 330, 126))
-                txt(d, (W / 2, 98), f"≈ {TOTAL_M:.0f} m · 6 tramos · 5 cambios de dirección", 24, anchor="mm")
+                txt(d, (W / 2, 98), f"≈ {TOTAL_M:.0f} m · 5 tramos · 5 cambios de dirección", 24, anchor="mm")
         if vt >= R0 - 1.4:
             c = R0 - vt
             w = "PREPARADOS…" if c > .85 else "LISTOS…"
