@@ -5,7 +5,8 @@ from multiprocessing import Pool
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 OUT = os.path.join(os.path.dirname(__file__), "..")
-W, H, SS, FPS = 1280, 720, 2, 25
+W, H, SS, FPS = 1280, 720, 3, 30
+OW, OH = 1920, 1080
 CW, CH = W * SS, H * SS
 FB = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 FR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
@@ -66,17 +67,16 @@ sl = [(20 + 1.15 * math.cos(math.pi * (y - 4) / 2.5), y) for y in np.linspace(3,
 SECTIONS = [
     dict(n=1, name="Sprint 16 m", short="SPRINT", mode="run", col=(230, 57, 70), pts=seg((2, 2), (18, 2))),
     dict(n=2, name="Slalom 6 picas", short="SLALOM", mode="run", col=(247, 140, 30), pts=seg((18, 2), sl[0], 8)[:-1] + sl + seg(sl[-1], (20, 18), 4)[1:]),
-    dict(n=3, name="Desplazamiento lateral 8 m", short="LATERAL", mode="shuffle", col=(250, 210, 40), pts=seg((20, 18), (28, 18))),
-    dict(n=4, name="Diagonal + tocar cono", short="DIAGONAL + TOQUE", mode="run", col=(60, 190, 90), pts=seg((28, 18), (35, 11))),
-    dict(n=5, name="Giro al cono + sprint final", short="GIRO + SPRINT FINAL", mode="run", col=(160, 90, 220),
+    dict(n=3, name="Diagonal + tocar cono", short="DIAGONAL + TOQUE", mode="run", col=(60, 190, 90), pts=seg((20, 18), (35, 11), 60)),
+    dict(n=4, name="Giro al cono + sprint final", short="GIRO + SPRINT FINAL", mode="run", col=(160, 90, 220),
          pts=seg((35, 11), (29.6, 11), 30)[:-1] + arc(29.0, 11.0, 0.6, 0, -math.pi * 0.75, 12) + seg((29.0 + 0.6 * math.cos(-math.pi * .75), 11.0 + 0.6 * math.sin(-math.pi * .75)), (38, 2), 50)[1:]),
 ]
-REF = [3.1, 4.6, 2.4, 2.3, 3.6]
+REF = [3.1, 4.6, 3.3, 3.6]
 for s in SECTIONS:
     p = np.array(s["pts"]); dd = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
     s["arr"], s["cum"], s["L"] = p, dd, dd[-1]
 TOTAL_M = sum(s["L"] for s in SECTIONS)
-CONES = [(2, 0.8), (2, 3.2), (20, 18.9), (28, 18.9), (35.45, 11.05), (29, 11), (38, 0.7), (38, 3.3)]
+CONES = [(2, 0.8), (2, 3.2), (35.45, 11.05), (29, 11), (38, 0.7), (38, 3.3)]
 def at(s, dist):
     dist = min(max(dist, 0), s["L"])
     i = max(1, min(np.searchsorted(s["cum"], dist), len(s["cum"]) - 1))
@@ -84,15 +84,15 @@ def at(s, dist):
     u = (dist - s["cum"][i - 1]) / sl_ if sl_ else 0
     return a + (b - a) * u, (b - a) / (sl_ or 1)
 
-BAR_M = [(15.0, 10), (15.6, 9), (16.3, 8), (17.0, 7), (17.8, 6), (18.7, 5), (19.8, 4), (21.0, 3), (22.5, 2)]
-BAR_F = [(16.8, 10), (17.5, 9), (18.3, 8), (19.2, 7), (20.1, 6), (21.2, 5), (22.4, 4), (23.8, 3), (25.5, 2)]
+BAR_M = [(13.6, 10), (14.1, 9), (14.7, 8), (15.3, 7), (16.0, 6), (16.8, 5), (17.7, 4), (18.7, 3), (20.0, 2)]
+BAR_F = [(15.2, 10), (15.8, 9), (16.5, 8), (17.2, 7), (18.0, 6), (18.9, 5), (19.9, 4), (21.0, 3), (22.5, 2)]
 def nota(t, sexo):
     for lim, n in (BAR_M if sexo == "M" else BAR_F):
         if t <= lim + 1e-9: return n
     return 1
 def fs(x, d=2): return f"{x:.{d}f}".replace(".", ",")
 
-R = dict(name="Marcos", sexo="M", T=15.4, shirt=(220, 40, 50), shorts=(30, 30, 40), skin=(236, 196, 160), hair=(60, 40, 25))
+R = dict(name="Marcos", sexo="M", T=14.4, shirt=(220, 40, 50), shorts=(30, 30, 40), skin=(236, 196, 160), hair=(60, 40, 25))
 K = R["T"] / sum(REF)
 SPLITS = list(np.cumsum(REF) * K)
 
@@ -197,7 +197,7 @@ def draw_path(d, upto=None, faint=False, width=0.16):
                          (x2 + .55 * math.cos(a - 2.4), y2 + .55 * math.sin(a - 2.4))], col)
         acc += s["L"]
 
-BADGE_POS = {1: (10, 3.4), 2: (22.3, 10.0), 3: (24, 16.7), 4: (33.1, 15.8), 5: (33.6, 6.0)}
+BADGE_POS = {1: (10, 3.4), 2: (22.3, 10.0), 3: (28.8, 16.4), 4: (33.6, 6.0)}
 def badge(d, s, k=1.0):
     p = P(*BADGE_POS[s["n"]], 0.0)
     if not p: return
@@ -305,7 +305,7 @@ def trail(d, tr):
         if tt < 0: break
         pts.append(runner_state(tt)["pos"])
     for i in range(len(pts) - 1):
-        u = i / 14; s = SECTIONS[min(runner_state(tr)["sec"], 4)]
+        u = i / 14; s = SECTIONS[min(runner_state(tr)["sec"], 3)]
         ground_line(d, [tuple(pts[i]), tuple(pts[i + 1])], 0.55 * (1 - u), mix(s["col"], COURT, .25 + .7 * u))
 
 # ---------------- HUD ----------------
@@ -335,7 +335,7 @@ def banner(d, s, u):
     x = -520 + 536 * k
     panel(d, (x, H - 136, x + 500, H - 64), (15, 20, 35))
     d.rectangle([x * SS, (H - 136) * SS, (x + 14) * SS, (H - 64) * SS], fill=s["col"])
-    txt(d, (x + 32, H - 116), f"TRAMO {s['n']}/5", 16, s["col"], anchor="lm")
+    txt(d, (x + 32, H - 116), f"TRAMO {s['n']}/4", 16, s["col"], anchor="lm")
     txt(d, (x + 32, H - 88), s["short"], 30, anchor="lm")
 def race_hud(d, tr, slow=False):
     header(d)
@@ -346,7 +346,7 @@ def race_hud(d, tr, slow=False):
     if 0 < tr < R["T"]:
         v = (runner_state(tr)["dist"] - runner_state(max(0, tr - .1))["dist"]) / .1 * 3.6
         txt(d, (W - 274, 98), f"{fs(v, 1)} km/h", 15, (200, 205, 220), False, "lm")
-    if not slow: panel(d, (W - 290, 120, W - 16, 120 + 5 * 30 + 12), (15, 20, 35))
+    if not slow: panel(d, (W - 290, 120, W - 16, 120 + 4 * 30 + 12), (15, 20, 35))
     for i, (s, sp) in enumerate(zip(SECTIONS, SPLITS) if not slow else []):
         y = 138 + i * 30; done = tr >= sp; cur = (not done) and (i == 0 or tr >= SPLITS[i - 1])
         d.ellipse([(W - 276) * SS, (y - 7) * SS, (W - 262) * SS, (y + 7) * SS], fill=s["col"] if done or cur else (70, 75, 90))
@@ -361,7 +361,7 @@ def race_hud(d, tr, slow=False):
 
 # ---------------- guion y cámaras ----------------
 R0 = 12.0                 # inicio de la carrera (s de vídeo)
-S0, S1, SLOW = 14.75, 15.65, 0.25
+S0, S1, SLOW = 13.75, 14.65, 0.25
 RACE_END_TR = 17.0
 def tr_of(vt):
     u = vt - R0
@@ -372,7 +372,7 @@ V_RACE_END = R0 + S0 + (S1 - S0) / SLOW + (RACE_END_TR - S1)
 V_RES_END = V_RACE_END + 4.5
 V_TAB_END = V_RES_END + 4.5
 DURATION = V_TAB_END + 3.0
-CUTS = [R0 + c for c in (SPLITS[0], SPLITS[1], SPLITS[2], SPLITS[3], S0)] + [V_RACE_END]
+CUTS = [R0 + c for c in (SPLITS[0], SPLITS[1], SPLITS[2], S0)] + [V_RACE_END]
 
 def orbit(ang, rad, z, tgt=(20, 10, 0)):
     return (tgt[0] + rad * math.cos(ang), tgt[1] + rad * math.sin(ang), z), tgt
@@ -402,9 +402,7 @@ def shot(vt):
     if tr < SPLITS[1]:  # frontal del slalom
         u = (tr - SPLITS[0]) / (SPLITS[1] - SPLITS[0])
         return ((22.5, lerp(23.5, 20.5, u), 3.8), (20, lerp(7, 13, u), 0.3), 46, 1.9)
-    if tr < SPLITS[2]:  # lateral visto de frente
-        return ((rx - 1, 11.5, 2.4), (rx + .5, 18.5, 0.8), 55, 1.9)
-    if tr < SPLITS[3]:  # panorámica que sigue al corredor
+    if tr < SPLITS[2]:  # panorámica que sigue al corredor
         return ((25.5, 2.0, 7.5), (rx, ry, 0.6), 34, 1.9)
     if tr < S0:  # travelling por delante
         return ((rx + 4.2, ry - 4.2, 1.6), (rx, ry, 0.9), 55, 1.9)
@@ -450,14 +448,14 @@ def frame(fi):
                     if lt < 0.4 + 0.12 * i: continue
                     y = 202 + i * 44
                     if n == 10: d.rounded_rectangle([(x0 + 10) * SS, (y - 18) * SS, (x0 + 400) * SS, (y + 18) * SS], radius=8 * SS, fill=(80, 68, 20))
-                    if col == 0 and n == 9: d.rounded_rectangle([(x0 + 10) * SS, (y - 18) * SS, (x0 + 400) * SS, (y + 18) * SS], radius=8 * SS, outline=(60, 190, 90), width=3 * SS)
+                    if col == 0 and n == 8: d.rounded_rectangle([(x0 + 10) * SS, (y - 18) * SS, (x0 + 400) * SS, (y + 18) * SS], radius=8 * SS, outline=(60, 190, 90), width=3 * SS)
                     txt(d, (x0 + 40, y), str(n), 24, (250, 210, 40) if n == 10 else (255, 255, 255), anchor="lm")
                     txt(d, (x0 + 370, y), rng, 22, (230, 230, 235), False, "rm")
-            if lt > 2.0: txt(d, (440, 680), "← Marcos: 15,40 s = 9", 18, (60, 190, 90), anchor="mm")
+            if lt > 2.0: txt(d, (440, 680), "← Marcos: 14,40 s = 8", 18, (60, 190, 90), anchor="mm")
         else:
             lt = vt - V_TAB_END; k = smooth(lt / .6)
             txt(d, (W / 2, 260 - 30 * (1 - k)), "¿Te atreves con el 10?", 60, anchor="mm")
-            txt(d, (W / 2, 340), "Chicos ≤ 15,0 s  ·  Chicas ≤ 16,8 s", 32, (250, 210, 40), anchor="mm")
+            txt(d, (W / 2, 340), "Chicos ≤ 13,6 s  ·  Chicas ≤ 15,2 s", 32, (250, 210, 40), anchor="mm")
             txt(d, (W / 2, 470), "José Ángel Arce  ·  Alejandro Bermejo  ·  Jia Xiang Chen", 24, anchor="mm")
             txt(d, (W / 2, 512), "Educación Física", 20, (200, 200, 210), False, "mm")
         return im
@@ -493,7 +491,7 @@ def frame(fi):
                 txt(d, (40, H - 46), f"Tramo {cur['n']} · {cur['name']}", 24, anchor="lm")
             if vt > 9.6:
                 panel(d, (W / 2 - 330, 70, W / 2 + 330, 126))
-                txt(d, (W / 2, 98), f"≈ {TOTAL_M:.0f} m · 5 tramos · 5 cambios de dirección", 24, anchor="mm")
+                txt(d, (W / 2, 98), f"≈ {TOTAL_M:.0f} m · 4 tramos · 4 cambios de dirección", 24, anchor="mm")
         if vt >= R0 - 1.4:
             c = R0 - vt
             w = "PREPARADOS…" if c > .85 else "LISTOS…"
@@ -529,25 +527,25 @@ def frame(fi):
                 cx, cy, hw, hh = (W / 2 + OXR) + 230, y0 + 95, 80 * sc, 75 * sc
                 d.rounded_rectangle([(cx - hw) * SS, (cy - hh) * SS, (cx + hw) * SS, (cy + hh) * SS], radius=16 * SS, fill=(60, 190, 90))
                 txt(d, (cx, cy - 40 * sc), "NOTA", 22 * sc, anchor="mm"); txt(d, (cx, cy + 18 * sc), str(n), 72 * sc, anchor="mm")
-            if u > 1.2: txt(d, ((W / 2 + OXR), y0 + 205), "A solo 0,40 s del 10  ·  el 10 exige ≤ 15,0 s", 20, (220, 220, 230), False, "mm")
+            if u > 1.2: txt(d, ((W / 2 + OXR), y0 + 205), "A 0,30 s del 9 y 0,80 s del 10  ·  el 10 exige ≤ 13,6 s", 20, (220, 220, 230), False, "mm")
     for c in CUTS + [R0]:  # destello en los cortes de cámara
         if 0 <= vt - c < 0.16:
             im = Image.blend(im, Image.new("RGB", im.size, (255, 255, 255)), 0.55 * (1 - (vt - c) / 0.16))
     return im
 
-def render(fi): return frame(fi).reduce(SS).tobytes()
+def render(fi): return frame(fi).resize((OW, OH), Image.LANCZOS).tobytes()
 
 if __name__ == "__main__":
     init()
     if len(sys.argv) > 1 and sys.argv[1] == "stills":
         os.makedirs(os.path.join(OUT, "src", "frames"), exist_ok=True)
         for tt in map(float, sys.argv[2:]):
-            frame(int(tt * FPS)).reduce(SS).save(os.path.join(OUT, "src", "frames", f"still_{tt:05.1f}.png"))
+            frame(int(tt * FPS)).resize((OW, OH), Image.LANCZOS).save(os.path.join(OUT, "src", "frames", f"still_{tt:05.1f}.png"))
         sys.exit()
     n = int(DURATION * FPS)
     out = os.path.join(OUT, "video_circuito_velocidad.mp4")
-    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                           "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
+    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OW}x{OH}", "-r", str(FPS), "-i", "-",
+                           "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     with Pool(4, initializer=init) as pool:
         for i, buf in enumerate(pool.imap(render, range(n), chunksize=6)):
             ff.stdin.write(buf)

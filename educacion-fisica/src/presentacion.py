@@ -44,7 +44,7 @@ def diagrama(path):
         cx, cy = T(x, y); d.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=(250, 210, 30), outline=(20, 20, 20), width=5)
     for x, y in V.CONES:
         cx, cy = T(x, y); d.polygon([(cx, cy - 18), (cx - 15, cy + 12), (cx + 15, cy + 12)], fill=(255, 120, 20), outline=(120, 50, 0))
-    pos = {1: (10, 3.6), 2: (22.6, 10.0), 3: (24, 16.6), 4: (33.2, 15.6), 5: (33.6, 6.0)}
+    pos = {1: (10, 3.6), 2: (22.6, 10.0), 3: (28.8, 16.3), 4: (33.6, 6.0)}
     for s in V.SECTIONS:
         cx, cy = T(*pos[s["n"]]); r = 34
         d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=s["col"], outline=(255, 255, 255), width=5)
@@ -123,11 +123,11 @@ def build():
     # 2 Qué es
     sl = slide("¿En qué consiste la prueba?", "Introducción", 2,
                "Explicar que sustituye al clásico test de 30/50 m lisos. Mismo principio de evaluación (cuanto menos tiempo, más nota), pero midiendo más capacidades.")
-    text(sl, 0.9, 1.75, 11.6, 1.2, "Sustituimos el clásico test de velocidad en línea recta (30–50 m) por un circuito cronometrado de ≈77 m en una pista de futsal. "
+    text(sl, 0.9, 1.75, 11.6, 1.2, "Sustituimos el clásico test de velocidad en línea recta (30–50 m) por un circuito cronometrado de ≈76 m en una pista de futsal. "
          "La regla es la misma: quien lo completa en menos tiempo obtiene más nota.", 19, MUTED)
     cs = [("Velocidad", "Sprints de 16 m y 12,7 m con salida desde parado.", RED),
-          ("Agilidad", "5 cambios de dirección, slalom y frenada para tocar un cono.", YEL),
-          ("Coordinación", "Desplazamiento lateral sin cruzar los pies y giro cerrado al cono.", GREEN),
+          ("Agilidad", "4 cambios de dirección, slalom y frenada para tocar un cono.", YEL),
+          ("Coordinación", "Slalom sin derribar picas, frenada con toque y giro cerrado al cono.", GREEN),
           ("Evaluación objetiva", "Tiempo + penalizaciones → baremo por sexo. Sin subjetividad.", BLUE)]
     for i, (h, b, c) in enumerate(cs):
         card(sl, 0.9 + i * 2.95, 3.25, 2.75, 2.6, h, b, c, 16)
@@ -141,14 +141,14 @@ def build():
         "• Meta: junto a la esquina contraria (x = 38 m), señalizada con línea de cuadros y 2 conos."], RED, 18)
     card(sl, 6.8, 1.8, 5.6, 3.8, "Material", [
         "• 6 picas verticales (slalom, separación 2,5 m).",
-        "• 8 conos (salida, lateral, cono de toque, giro y meta).",
+        "• 6 conos (salida, cono de toque, cono de giro y meta).",
         "• 2 cronómetros (se toma la media de ambos).",
         "• Cinta métrica de 50 m.",
         "• Hoja de registro con baremo."], YEL, 18)
 
     # 4 Diagrama
-    sl = slide("El circuito", "Recorrido ≈ 77 m · 5 tramos · 5 cambios de dirección", 4,
-               "Recorrer el diagrama tramo a tramo. Las líneas discontinuas indican desplazamientos que no son de frente (lateral).")
+    sl = slide("El circuito", "Recorrido ≈ 76 m · 4 tramos · 4 cambios de dirección", 4,
+               "Recorrer el diagrama tramo a tramo: sprint, slalom, diagonal con toque y giro + sprint final.")
     sl.shapes.add_picture(diag, Inches(0.9), Inches(1.75), height=Inches(4.95))
     leg = [f"{s['n']}. {s['name']}" for s in V.SECTIONS]
     for i, (l, c) in enumerate(zip(leg, SEC_COLS)):
@@ -159,10 +159,9 @@ def build():
     sl = slide("Descripción tramo a tramo", "Técnica", 5, "Hacer hincapié en las claves técnicas: son las que más tiempo ahorran.")
     rows = [("1", "Sprint", "16 m", "Salida de pie, sin apoyos de manos. Aceleración máxima."),
             ("2", "Slalom 6 picas", "≈ 23 m", "Zigzag por la línea de medio campo. Pasos cortos, centro de gravedad bajo."),
-            ("3", "Lateral", "8 m", "Mirando al frente, sin cruzar los pies."),
-            ("4", "Diagonal + toque", "≈ 10 m", "Frenar y tocar el cono con la mano."),
-            ("5", "Giro + sprint final", "≈ 19 m", "Carrera hasta el cono, giro cerrado y sprint hasta cruzar la META con el pecho.")]
-    tbl = sl.shapes.add_table(6, 4, Inches(0.9), Inches(1.8), Inches(11.6), Inches(4.8)).table
+            ("3", "Diagonal + toque", "≈ 16,6 m", "Frenar y tocar el cono con la mano."),
+            ("4", "Giro + sprint final", "≈ 19 m", "Carrera hasta el cono, giro cerrado y sprint hasta cruzar la META con el pecho.")]
+    tbl = sl.shapes.add_table(5, 4, Inches(0.9), Inches(1.8), Inches(11.6), Inches(4.8)).table
     for j, (w, h) in enumerate(zip((0.7, 2.6, 1.4, 6.9), ("#", "Tramo", "Distancia", "Clave técnica"))):
         tbl.columns[j].width = Inches(w)
     for i, r in enumerate([("#", "Tramo", "Distancia", "Clave técnica")] + rows):
@@ -191,7 +190,7 @@ def build():
     # 7 Penalizaciones
     sl = slide("Penalizaciones", "Lo que hace la prueba exigente", 7, "Las penalizaciones se suman al tiempo. Un solo fallo puede costar 1–2 notas.")
     pens = [("+0,5 s", "Derribar una pica o un cono."), ("+1,0 s", "No tocar el cono del tramo 4 con la mano."),
-            ("+1,0 s", "Cruzar los pies en el lateral o no rodear el cono de giro."),
+            ("+1,0 s", "No rodear el cono de giro (cortar por dentro)."),
             ("Repetir", "Salida en falso (la 2.ª salida en falso anula el intento)."),
             ("NULO", "Saltarse una pica o equivocarse de recorrido.")]
     for i, (p, d_) in enumerate(pens):
@@ -218,21 +217,21 @@ def build():
                 r.font.color.rgb = YEL if i == 1 else WHITE; p.alignment = PP_ALIGN.CENTER
                 c.margin_top = c.margin_bottom = Inches(0.02)
     card(sl, 9.5, 1.75, 3.0, 4.9, "¿Por qué es difícil el 10?", [
-        "• Exige ≈ 5 m/s de media con 5 cambios de dirección.",
-        "• Entre 9 y 10 solo hay 0,6–0,7 s.",
+        "• Exige ≈ 5,6 m/s de media con 4 cambios de dirección.",
+        "• Entre 9 y 10 solo hay 0,5–0,6 s.",
         "• Un fallo (+0,5 s) baja 1 nota.",
         "• El 5 está en un tiempo medio realista: aprobar es asequible, la excelencia no."], YEL, 13)
 
     # 9 Vídeo
     sl = slide("Vídeo de demostración", "Ejemplo en pista de futsal", 9,
-               "Vídeo de 44 s: vista de dron, montaje del circuito en cenital, carrera de Marcos con varias cámaras, cámara lenta en meta y nota final (9).")
+               "Vídeo de 44 s: vista de dron, montaje del circuito en cenital, carrera de Marcos con varias cámaras, cámara lenta en meta y nota final (8). Con el baremo exigente, 14,40 s solo da un 8.")
     mv = sl.shapes.add_movie(vid, Inches(1.9), Inches(1.7), Inches(9.55), Inches(5.37), poster_frame_image=poster, mime_type="video/mp4")
 
     # 10 Ejemplos
     sl = slide("Ejemplos de cálculo de nota", "Marcos (vídeo) y dos casos más", 10, "Mostrar que penalizar cuesta caro: sin la pica derribada Dani tendría un 5; con +0,5 s baja a 4.")
-    ex = [("Marcos", "Chico", "15,40", "0,00", "15,40", 9, "A 0,40 s del 10", GREEN),
-          ("Lucía", "Chica", "18,00", "0,00", "18,00", 8, "A 0,50 s del 9", GREEN),
-          ("Dani", "Chico", "18,40", "+0,50", "18,90", 4, "Sin la pica: 5", RED)]
+    ex = [("Marcos", "Chico", "14,40", "0,00", "14,40", 8, "A 0,80 s del 10", GREEN),
+          ("Lucía", "Chica", "16,90", "0,00", "16,90", 7, "A 0,40 s del 8", GREEN),
+          ("Dani", "Chico", "16,50", "+0,50", "17,00", 4, "Sin la pica: 5", RED)]
     for i, (n, sx, t, p, f_, no, msg, c) in enumerate(ex):
         x = 0.9 + i * 3.95
         rect(sl, x, 1.8, 3.7, 4.8, CARD, MSO_SHAPE.ROUNDED_RECTANGLE)
@@ -257,7 +256,7 @@ def build():
     sl = slide(num=12)
     rect(sl, 0.9, 2.0, 2.2, 0.08, RED)
     text(sl, 0.9, 2.25, 11.5, 1.2, "¿Te atreves con el 10?", 54, WHITE, True)
-    text(sl, 0.9, 3.45, 11.5, 0.7, "Chicos ≤ 15,0 s  ·  Chicas ≤ 16,8 s", 28, YEL, True)
+    text(sl, 0.9, 3.45, 11.5, 0.7, "Chicos ≤ 13,6 s  ·  Chicas ≤ 15,2 s", 28, YEL, True)
     text(sl, 0.9, 4.6, 11.5, 0.5, "¡Gracias!", 24, WHITE, True)
     text(sl, 0.9, 5.2, 11.5, 0.5, AUT, 20, MUTED)
 
